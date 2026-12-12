@@ -1,0 +1,41 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="20"
+    android:viewportHeight="20">
+  <path
+      android:pathData="M14.627,13.958C13.455,12.786 11.866,12.128 10.208,12.128C8.551,12.128 6.961,12.786 5.789,13.958"
+      android:strokeLineJoin="round"
+      android:strokeWidth="1.5"
+      android:fillColor="#00000000"
+      android:strokeColor="#221B15"
+      android:strokeLineCap="round"/>
+  <path
+      android:pathData="M15,3.17C13.851,2.507 12.487,2.327 11.206,2.67C9.925,3.014 8.833,3.852 8.17,5L16.83,10C17.493,8.851 17.673,7.487 17.329,6.206C16.986,4.925 16.148,3.833 15,3.17Z"
+      android:strokeLineJoin="round"
+      android:strokeWidth="1.5"
+      android:fillColor="#00000000"
+      android:strokeColor="#221B15"
+      android:strokeLineCap="round"/>
+  <path
+      android:pathData="M13.943,8.333C15.325,5.942 15.797,3.63 15,3.17C14.203,2.71 12.438,4.275 11.057,6.667"
+      android:strokeLineJoin="round"
+      android:strokeWidth="1.5"
+      android:fillColor="#00000000"
+      android:strokeColor="#221B15"
+      android:strokeLineCap="round"/>
+  <path
+      android:pathData="M12.5,7.5L10,11.83"
+      android:strokeLineJoin="round"
+      android:strokeWidth="1.5"
+      android:fillColor="#00000000"
+      android:strokeColor="#221B15"
+      android:strokeLineCap="round"/>
+  <path
+      android:pathData="M2.5,16.042C2.759,15.913 3.044,15.842 3.333,15.833C3.658,15.827 3.979,15.899 4.27,16.044C4.56,16.189 4.811,16.403 5,16.667C5.189,16.931 5.44,17.144 5.73,17.289C6.021,17.435 6.342,17.507 6.667,17.5C6.991,17.507 7.313,17.435 7.603,17.289C7.893,17.144 8.144,16.931 8.333,16.667C8.523,16.403 8.773,16.189 9.064,16.044C9.354,15.899 9.675,15.827 10,15.833C10.325,15.827 10.646,15.899 10.936,16.044C11.227,16.189 11.477,16.403 11.667,16.667C11.856,16.931 12.107,17.144 12.397,17.289C12.687,17.435 13.009,17.507 13.333,17.5C13.658,17.507 13.979,17.435 14.27,17.289C14.56,17.144 14.811,16.931 15,16.667C15.189,16.403 15.44,16.189 15.73,16.044C16.021,15.899 16.342,15.827 16.667,15.833C16.956,15.842 17.241,15.913 17.5,16.042"
+      android:strokeLineJoin="round"
+      android:strokeWidth="1.5"
+      android:fillColor="#00000000"
+      android:strokeColor="#221B15"
+      android:strokeLineCap="round"/>
+</vector>
