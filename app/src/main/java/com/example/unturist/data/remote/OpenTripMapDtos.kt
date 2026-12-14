@@ -25,6 +25,7 @@ data class PlaceDetailDto(
     val xid: String,
     val name: String = "",
     val kinds: String = "",
+    val preview: PreviewDto? = null,
     val point: PointDto? = null,
     @SerialName("wikipedia_extracts")
     val wikipediaExtracts: WikipediaExtractsDto? = null

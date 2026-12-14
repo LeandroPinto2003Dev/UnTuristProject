@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,6 +41,8 @@ import com.example.unturist.ui.theme.Spacing
 import com.example.unturist.ui.theme.UnTouristPrimitives
 import com.example.unturist.ui.theme.UnTuristTheme
 import java.util.Locale
+import java.net.URLDecoder
+
 
 @Composable
 fun PlaceCard(
@@ -70,10 +73,14 @@ fun PlaceCard(
                 .background(UnTouristPrimitives.Sand200)
         ) {
             if (!imageUrl.isNullOrBlank()) {
+                val cleanUrl = remember(imageUrl) { normalizeWikimediaUrl(imageUrl) }
                 AsyncImage(
-                    model = imageUrl,
+                    model = cleanUrl,
                     contentDescription = name,
                     contentScale = ContentScale.Crop,
+                    onError = { error ->
+                        android.util.Log.e("UnTuristCoil", "Falha a carregar $cleanUrl", error.result.throwable)
+                    },
                     modifier = Modifier.fillMaxSize()
                 )
             } else {
@@ -209,6 +216,24 @@ private fun formatPrimaryKind(kinds: String): String {
     }
 }
 
+
+private fun normalizeWikimediaUrl(rawUrl: String): String {
+    val httpsUrl = rawUrl.replace("http://", "https://")
+    if (!httpsUrl.contains("upload.wikimedia.org")) return httpsUrl
+
+    val cleanBase = if (httpsUrl.contains("/thumb/")) {
+        httpsUrl.substringBeforeLast("/")
+    } else {
+        httpsUrl
+    }
+    val fileName = cleanBase.substringAfterLast("/")
+    return "https://commons.wikimedia.org/wiki/Special:FilePath/$fileName?width=500"
+
+}
+
+
+
+
 @Preview(showBackground = true, backgroundColor = 0xFFFAF6F0)
 @Composable
 private fun PlaceCardPreview() {
@@ -226,3 +251,4 @@ private fun PlaceCardPreview() {
         )
     }
 }
+

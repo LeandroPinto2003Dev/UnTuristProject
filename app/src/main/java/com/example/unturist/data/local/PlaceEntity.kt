@@ -13,8 +13,11 @@ data class PlaceEntity(
     val kinds: String,
     val lat: Double,
     val lon: Double,
-    // Estes Valores são preenchidos quando o utilizador faz swioe do detalhe do local
-    val desciption: String? = null,
+    val description: String? = null,
     val imageUrl: String? = null,
-    val isBookmarked: Boolean = false
+    val isBookmarked: Boolean = false,
+    val crowdLevel: String = "MODERADO", // CALMO, MODERADO, MOVIMENTADO
+    val crowdReportCount: Int = 3,
+    val crowdReportHours: Int = 3,
+    val userRating: Int = 0 // 1..5
 )

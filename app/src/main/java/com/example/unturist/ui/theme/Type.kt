@@ -2,15 +2,16 @@ package com.example.unturist.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.ExperimentalTextApi
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.unturist.R
-
-// Set of Material typography styles to start with
+import androidx.compose.ui.text.TextStyle
+/**
+ * Display serif variable font for titles and brand headings.
+ */
 @OptIn(ExperimentalTextApi::class)
 val FrauncesFontFamily = FontFamily(
     Font(
@@ -57,51 +58,80 @@ val PlusJakartaFontFamily = FontFamily(
     )
 )
 
+private val defaultTypography = Typography()
+
 val Typography = Typography(
-    // Main screen titles ("Explorar", "Guardados")
+    // heading large (36) — Hero / Onboarding
+    displaySmall = TextStyle(
+        fontFamily = FrauncesFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 36.sp,
+        lineHeight = 42.sp
+    ),
+    // heading medium (32) — Títulos principais ("Explorar", "Sem Resultados")
     headlineLarge = TextStyle(
         fontFamily = FrauncesFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 32.sp,
         lineHeight = 38.sp
     ),
-    // Detail screen title & highlight headings
+    // heading small (corrigido de 23 -> 24) — Detalhe e diálogos
     headlineMedium = TextStyle(
         fontFamily = FrauncesFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 24.sp,
         lineHeight = 30.sp
     ),
-    // Section headers ("Pérolas na tua Área")
+    // body xl (30) — Números/destaques sans-serif (ex.: distâncias, métricas)
+    headlineSmall = TextStyle(
+        fontFamily = PlusJakartaFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 30.sp,
+        lineHeight = 36.sp
+    ),
+    // body large (24) — Cabeçalhos de secção em sans-serif
     titleLarge = TextStyle(
         fontFamily = PlusJakartaFontFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 20.sp,
-        lineHeight = 26.sp
+        fontSize = 24.sp,
+        lineHeight = 30.sp
     ),
-    // Card titles
+    // body medium (18) — Títulos de cartões e subtítulos fortes
     titleMedium = TextStyle(
         fontFamily = PlusJakartaFontFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 16.sp,
-        lineHeight = 22.sp
+        fontWeight = FontWeight.Medium,
+        fontSize = 18.sp,
+        lineHeight = 24.sp
     ),
-    // Standard descriptions & inputs
+    // Corpo principal legível para descrições e estados vazios
     bodyLarge = TextStyle(
         fontFamily = PlusJakartaFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 15.sp,
-        lineHeight = 22.sp
+        fontSize = 16.sp,
+        lineHeight = 24.sp
     ),
-    // Metadata (ratings, distances, subtitles)
-    bodySmall = TextStyle(
+    // body small (14) — Texto secundário, metadados e descrições compactas
+    bodyMedium = TextStyle(
         fontFamily = PlusJakartaFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 13.sp,
-        lineHeight = 18.sp
+        fontSize = 14.sp,
+        lineHeight = 20.sp
     ),
-    // Buttons, chips & bottom nav labels
+    // Botões principais (Button M3 consome labelLarge automaticamente)
+    labelLarge = TextStyle(
+        fontFamily = PlusJakartaFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 18.sp,
+        lineHeight = 22.sp
+    ),
+    // body xs (corrigido de 10 -> 12 para legibilidade WCAG) — Chips e bottom nav
     labelMedium = TextStyle(
+        fontFamily = PlusJakartaFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        lineHeight = 16.sp
+    ),
+    labelSmall = TextStyle(
         fontFamily = PlusJakartaFontFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 12.sp,

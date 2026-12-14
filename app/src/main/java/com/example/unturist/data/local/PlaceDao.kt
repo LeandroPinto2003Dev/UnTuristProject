@@ -21,9 +21,15 @@ interface PlaceDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertPlaces(places: List<PlaceEntity>)
 
-    @Query("UPDATE places SET desciption = :description, imageUrl = :imageUrl WHERE xid = :xid")
+    @Query("UPDATE places SET description = :description, imageUrl = :imageUrl WHERE xid = :xid")
     suspend fun updatePlaceDetails(xid: String, description: String?, imageUrl: String?)
 
     @Query("UPDATE places SET isBookmarked = :isBookmarked WHERE xid = :xid")
     suspend fun updateBookmarkStatus(xid: String, isBookmarked: Boolean)
+
+    @Query("UPDATE places SET crowdLevel = :crowdLevel, crowdReportCount = crowdReportCount + 1 WHERE xid = :xid")
+    suspend fun addCrowdReport(xid: String, crowdLevel: String)
+
+    @Query("UPDATE places SET userRating = :userRating WHERE xid = :xid")
+    suspend fun updateUserRating(xid: String, userRating: Int)
 }

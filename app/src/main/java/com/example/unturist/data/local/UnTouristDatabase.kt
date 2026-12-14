@@ -7,21 +7,26 @@ import androidx.room.RoomDatabase
 
 @Database(
     entities = [PlaceEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
-abstract class  UnTouristDatabase : RoomDatabase() {
+abstract class UnTouristDatabase : RoomDatabase() {
+
+    abstract fun placeDao(): PlaceDao
+
     companion object {
         @Volatile
-        private  var INSTANCE: UnTouristDatabase? = null
+        private var INSTANCE: UnTouristDatabase? = null
 
-        fun getDatabase(context: Context) : UnTouristDatabase {
+        fun getDatabase(context: Context): UnTouristDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     UnTouristDatabase::class.java,
                     "untourist_database"
-                ).build()
+                )
+                    .fallbackToDestructiveMigration(dropAllTables = true)
+                    .build()
                 INSTANCE = instance
                 instance
             }

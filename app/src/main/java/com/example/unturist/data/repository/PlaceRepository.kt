@@ -1,6 +1,5 @@
 package com.example.unturist.data.repository
 
-import androidx.room.Dao
 import com.example.unturist.BuildConfig
 import com.example.unturist.data.local.PlaceDao
 import com.example.unturist.data.local.PlaceEntity
@@ -16,6 +15,8 @@ class PlaceRepository(
     // Single Source of Truth: a UI observa sempre o Room, nunca a API diretamente
     val allPlaces: Flow<List<PlaceEntity>> = dao.getAllPlaces()
     val bookmarkedPlaces: Flow<List<PlaceEntity>> = dao.getBookmarkedPlaces()
+
+    fun getPlaceById(xid: String): Flow<PlaceEntity?> = dao.getPlaceById(xid)
 
     suspend fun refreshPlaces(
         lat: Double,
@@ -39,13 +40,36 @@ class PlaceRepository(
             dao.insertPlaces(entities)
             Result.success(Unit)
         } catch (e: Exception) {
-            if (e is CancellationException) throw  e
+            if (e is CancellationException) throw e
             Result.failure(e)
+        }
+    }
+
+    suspend fun fetchCachePlaceDetails(xid: String) {
+        try {
+            val details = api.getPlaceDetails(xid)
+            android.util.Log.d("UnTurist", "Detalhe $xid -> img: ${details.preview?.source}")
+            dao.updatePlaceDetails(
+                xid = xid,
+                description = details.wikipediaExtracts?.text,
+                imageUrl = details.preview?.source?.replace("http://", "https://")
+            )
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            android.util.Log.e("UnTurist", "Erro detalhe $xid", e)
         }
     }
 
     suspend fun toggleBookmark(xid: String, currentStatus: Boolean) {
         dao.updateBookmarkStatus(xid = xid, isBookmarked = !currentStatus)
+    }
+
+    suspend fun addCrowdReport(xid: String, crowdLevel: String) {
+        dao.addCrowdReport(xid = xid, crowdLevel = crowdLevel)
+    }
+
+    suspend fun updateUserRating(xid: String, userRating: Int) {
+        dao.updateUserRating(xid = xid, userRating = userRating)
     }
 
     private fun PlaceSummaryDto.toEntity() = PlaceEntity(
@@ -57,4 +81,10 @@ class PlaceRepository(
         lat = point.lat,
         lon = point.lon
     )
+
+    private fun normalizeWikimediaUrl(rawUrl: String): String {
+        val httpsUrl = rawUrl.replace("http://", "https://")
+        // Substitui larguras arbitrárias da OpenTripMap (ex: /295px-, /266px-) pelo bucket padrão 640px da Wikimedia
+        return httpsUrl.replace(Regex("/\\d+px-"), "/640px-")
+    }
 }
