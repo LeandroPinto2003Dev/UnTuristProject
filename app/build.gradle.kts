@@ -67,6 +67,8 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    implementation("dev.chrisbanes.haze:haze:1.5.2")
+
     // Navigation Compose (Req. 2 & PB04)
     implementation("androidx.navigation:navigation-compose:2.8.5")
 

@@ -1,6 +1,8 @@
 package com.example.unturist.data.repository
 
 import com.example.unturist.BuildConfig
+import com.example.unturist.data.local.CrowdReportDao
+import com.example.unturist.data.local.CrowdReportEntity
 import com.example.unturist.data.local.PlaceDao
 import com.example.unturist.data.local.PlaceEntity
 import com.example.unturist.data.remote.OpenTripMapApi
@@ -10,7 +12,9 @@ import kotlinx.coroutines.flow.Flow
 
 class PlaceRepository(
     private val api: OpenTripMapApi,
-    private val dao: PlaceDao
+    private val dao: PlaceDao,
+    private val crowdReportDao: CrowdReportDao,
+    private val clock: () -> Long = System::currentTimeMillis
 ) {
     // Single Source of Truth: a UI observa sempre o Room, nunca a API diretamente
     val allPlaces: Flow<List<PlaceEntity>> = dao.getAllPlaces()
@@ -87,4 +91,29 @@ class PlaceRepository(
         // Substitui larguras arbitrárias da OpenTripMap (ex: /295px-, /266px-) pelo bucket padrão 640px da Wikimedia
         return httpsUrl.replace(Regex("/\\d+px-"), "/640px-")
     }
+
+
+
+    private val reportWindowMillis = 3L * 60 * 60 * 1000
+
+    fun observeRecentCrowdReports(xid: String): Flow<List<CrowdReportEntity>> {
+        val cutoff = clock() - reportWindowMillis
+        return crowdReportDao.observeRecentReports(xid, cutoff)
+    }
+
+    suspend fun submitCrowdReport(xid: String, level: String) {
+        val now = clock()
+        crowdReportDao.upsertUserReport(
+            placeXid = xid,
+            level = level,
+            nowMillis = now,
+            cutoffMillis = now - reportWindowMillis
+        )
+    }
+
+
+
+
 }
+
+

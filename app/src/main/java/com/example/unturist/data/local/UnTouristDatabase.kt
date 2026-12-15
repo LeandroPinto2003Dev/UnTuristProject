@@ -6,13 +6,14 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 
 @Database(
-    entities = [PlaceEntity::class],
-    version = 2,
+    entities = [PlaceEntity::class, CrowdReportEntity::class], // ou CrowdReport::class, conforme o nome da classe
+    version = 3,
     exportSchema = false
 )
 abstract class UnTouristDatabase : RoomDatabase() {
 
     abstract fun placeDao(): PlaceDao
+    abstract fun crowdReportDao(): CrowdReportDao
 
     companion object {
         @Volatile

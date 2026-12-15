@@ -14,38 +14,41 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.unturist.ui.theme.UnTouristPrimitives
 
 enum class CrowdLevel(val label: String, val dotColor: Color) {
-    CALMO("Calmo", Color(0xFF4E8E34)),
-    MODERADO("Moderado", Color(0xFFB57D1E)),
-    MOVIMENTADO("Movimentado", Color(0xFFD94436));
+    CALMO("Calmo", UnTouristPrimitives.Success700),
+    MODERADO("Moderado", UnTouristPrimitives.Amber700),
+    MOVIMENTADO("Movimentado", UnTouristPrimitives.Red600);
 
     companion object {
-        fun fromString(value: String): CrowdLevel = entries.find {
+        fun fromString(value: String): CrowdLevel? = entries.find {
             it.name.equals(value, ignoreCase = true) || it.label.equals(value, ignoreCase = true)
-        } ?: MODERADO
+        }
     }
 }
 
 @Composable
 fun AffluenceArcGauge(
-    currentLevel: CrowdLevel,
+    currentLevel: CrowdLevel?,
     modifier: Modifier = Modifier,
     strokeWidth: Dp = 16.dp,
-    inactiveColor: Color = Color(0xFFDCD2C4)
+    inactiveColor: Color = UnTouristPrimitives.Sand300
 ) {
-    // Guarda State<Color> sem delegar com `by` para diferir a leitura para a fase de Draw
-    val segmentColors = CrowdLevel.entries.mapIndexed { index, level ->
+    // Diferir a leitura de State<Color> para o Canvas evita recomposições durante a animação
+    val segmentColors = CrowdLevel.entries.map { level ->
         animateColorAsState(
-            targetValue = if (index <= currentLevel.ordinal) level.dotColor else inactiveColor,
+            targetValue = if (level == currentLevel) level.dotColor else inactiveColor,
             label = "affluence_arc_${level.name}"
         )
     }
 
+    val statusDescription = currentLevel?.label ?: "Sem relatos recentes"
+
     Canvas(
         modifier = modifier
             .size(130.dp)
-            .semantics { contentDescription = "Nível de afluência: ${currentLevel.label}" }
+            .semantics { contentDescription = "Nível de afluência: $statusDescription" }
     ) {
         val strokePx = strokeWidth.toPx()
         val arcDiameter = (size.minDimension - strokePx).coerceAtLeast(0f)
@@ -56,7 +59,6 @@ fun AffluenceArcGauge(
         val arcSize = Size(arcDiameter, arcDiameter)
         val stroke = Stroke(width = strokePx, cap = StrokeCap.Round)
 
-        // Simétrico em torno dos 270° (topo): 154°..218°, 238°..302°, 322°..386°
         val startAngle = 154f
         val sweepAngle = 64f
         val gapAngle = 20f
@@ -74,4 +76,3 @@ fun AffluenceArcGauge(
         }
     }
 }
-
