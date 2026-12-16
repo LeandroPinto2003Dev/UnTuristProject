@@ -29,13 +29,17 @@ class PlaceRepository(
         limit: Int = 50
     ): Result<Unit> {
         return try {
+            val apiKey = BuildConfig.OPENTRIPMAP_API_KEY
+            android.util.Log.d("UnTurist", "refreshPlaces -> lat=$lat, lon=$lon, keyBlank=${apiKey.isBlank()}")
+
             val response = api.getPlacesByRadius(
                 radiusMeters = radius,
                 lon = lon,
                 lat = lat,
                 limit = limit,
-                apiKey = BuildConfig.OPENTRIPMAP_API_KEY
+                apiKey = apiKey
             )
+            android.util.Log.d("UnTurist", "OpenTripMap devolveu ${response.size} locais")
 
             val entities = response
                 .filter { it.name.isNotBlank() }
@@ -45,9 +49,12 @@ class PlaceRepository(
             Result.success(Unit)
         } catch (e: Exception) {
             if (e is CancellationException) throw e
+            android.util.Log.e("UnTurist", "Erro em refreshPlaces", e)
             Result.failure(e)
         }
     }
+
+
 
     suspend fun fetchCachePlaceDetails(xid: String) {
         try {
@@ -110,9 +117,6 @@ class PlaceRepository(
             cutoffMillis = now - reportWindowMillis
         )
     }
-
-
-
 
 }
 

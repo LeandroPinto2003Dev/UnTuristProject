@@ -41,6 +41,8 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 import com.example.unturist.R
 import com.example.unturist.ui.theme.UnTouristPrimitives
 import com.example.unturist.ui.theme.UnTuristTheme
+import com.airbnb.lottie.compose.LottieConstants
+
 
 @Composable
 fun EmptyStateView(
@@ -52,7 +54,7 @@ fun EmptyStateView(
     actionIcon: ImageVector? = null,
     onActionClick: (() -> Unit)? = null,
     animationSize: Dp = 148.dp,
-    iterations: Int = 1,
+    iterations: Int = LottieConstants.IterateForever,
     speed: Float = 1f
 ) {
     val isPreview = LocalInspectionMode.current

@@ -1,26 +1,169 @@
 package com.example.unturist.feature.auth
 
+import android.R.attr.name
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.unturist.data.repository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
-class AuthViewModel : ViewModel() {
+class AuthViewModel(
+    private val authRepository: AuthRepository
+) : ViewModel() {
 
-    private val _uiState = MutableStateFlow<AuthUiState>(AuthUiState.Idle)
+    private val _uiState = MutableStateFlow(
+        AuthUiState(isAuthenticated = authRepository.getLoggedUserId() != null)
+    )
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
-    fun onRegisterClick(onNavigateToRegister: () -> Unit) {
-        onNavigateToRegister()
+    fun onNameChange(value: String) {
+        _uiState.update { it.copy(name = value, errorMessage = null) }
     }
 
-    fun onLoginClick(onNavigateToLogin: () -> Unit) {
-        onNavigateToLogin()
+    fun onEmailChange(value: String) {
+        _uiState.update { it.copy(email = value, errorMessage = null) }
     }
 
-    fun onGoogleSignInClick(onNavigateToMain: () -> Unit) {
-        // Simula login via Google
-        _uiState.value = AuthUiState.Success
-        onNavigateToMain()
+    fun onPasswordChange(value: String) {
+        _uiState.update { it.copy(password = value, errorMessage = null) }
     }
+
+    fun onConfirmPasswordChange(value: String) {
+        _uiState.update { it.copy(confirmPassword = value, errorMessage = null) }
+    }
+
+    fun clearError() {
+        _uiState.update { it.copy(errorMessage = null) }
+    }
+
+    fun resetForm() {
+        _uiState.update {
+            it.copy(
+                name = "",
+                email = "",
+                password = "",
+                confirmPassword = "",
+                errorMessage = null,
+                isLoading = false
+            )
+        }
+    }
+
+    fun login() {
+        val current = _uiState.value
+        val email = current.email.trim()
+        val password = current.password
+
+        if (email.isBlank() || password.isBlank()) {
+            _uiState.update { it.copy(errorMessage = "Preenche o email e a palavra-passe.") }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+
+            val result = authRepository.login(email = email, password = password)
+            result.fold(
+                onSuccess = { user ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            loggedInUser = user,
+                            isAuthenticated = true,
+                            password = "",
+                            confirmPassword = ""
+                        )
+                    }
+                },
+                onFailure = { error ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = error.message ?: "Credenciais inválidas."
+                        )
+                    }
+                }
+            )
+        }
+    }
+
+
+    fun register() {
+        val current = _uiState.value
+        val name = current.name.trim()
+        val email = current.email.trim()
+        val password = current.password
+        val confirmPassword = current.confirmPassword
+
+        val validationError = when {
+            name.length < 2 -> "Indica o teu nome."
+            !EMAIL_REGEX.matches(email) -> "Indica um email válido."
+            password.length < 6 -> "A palavra-passe deve ter pelo menos 6 caracteres."
+            password != confirmPassword -> "As palavras-passe não coincidem."
+            else -> null
+        }
+
+        if (validationError != null) {
+            _uiState.update { it.copy(errorMessage = validationError) }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+
+            val result = authRepository.register(
+                name = name,
+                email = email,
+                password = password
+            )
+            result.fold(
+                onSuccess = { user ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            loggedInUser = user,
+                            isAuthenticated = true,
+                            password = "",
+                            confirmPassword = ""
+                        )
+                    }
+                },
+                onFailure = { error ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = error.message ?: "Erro ao criar conta."
+                        )
+                    }
+                }
+            )
+        }
+    }
+
+    fun logout() {
+        authRepository.logout()
+        _uiState.value = AuthUiState(isAuthenticated = false)
+    }
+
+    companion object {
+        private val EMAIL_REGEX = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
+
+        fun provideFactory(authRepository: AuthRepository): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                    if (modelClass.isAssignableFrom(AuthViewModel::class.java)) {
+                        return AuthViewModel(authRepository) as T
+                    }
+                    throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+                }
+            }
+    }
+
 }
+

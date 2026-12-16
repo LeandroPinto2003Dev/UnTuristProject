@@ -78,7 +78,7 @@ fun UnTouristTextField(
                                     color = if (hasError) {
                                         MaterialTheme.colorScheme.error.copy(alpha = 0.7f)
                                     } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+                                         UnTouristPrimitives.Teal600
                                     }
                                 )
                             ) {
