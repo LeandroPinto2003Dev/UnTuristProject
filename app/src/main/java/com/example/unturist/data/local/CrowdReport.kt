@@ -23,5 +23,5 @@ data class CrowdReportEntity(
     val placeXid: String,
     val level: String,
     val timestampMillis: Long,
-    val isCurrentUser: Boolean = false
+    val userId: Long = 0L
 )

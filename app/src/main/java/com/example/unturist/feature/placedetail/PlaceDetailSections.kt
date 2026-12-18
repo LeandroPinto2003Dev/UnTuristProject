@@ -47,12 +47,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.example.unturist.R
-import com.example.unturist.data.remote.normalizeWikimediaUrl
+import com.example.unturist.ui.util.normalizeWikimediaUrl
 import com.example.unturist.ui.components.AffluenceArcGauge
 import com.example.unturist.ui.components.CrowdLevel
 import com.example.unturist.ui.components.StarRatingBar
 import com.example.unturist.ui.theme.Spacing
 import com.example.unturist.ui.theme.UnTouristPrimitives
+import com.example.unturist.ui.util.formatCrowdReportsSummary
 
 @Composable
 internal fun SheetDragHandle(modifier: Modifier = Modifier) {
@@ -351,9 +352,10 @@ internal fun PlaceSectionDivider(modifier: Modifier = Modifier) {
     )
 }
 
+
 @Composable
 internal fun AffluenceOverviewSection(
-    crowdLevel: CrowdLevel,
+    crowdLevel: CrowdLevel?,
     reportHours: Int,
     reportCount: Int,
     modifier: Modifier = Modifier
@@ -384,7 +386,7 @@ internal fun AffluenceOverviewSection(
                     .padding(end = Spacing.md)
             ) {
                 Text(
-                    text = crowdLevel.label,
+                    text = crowdLevel?.label ?: "Sem relatos",
                     style = MaterialTheme.typography.headlineSmall.copy(
                         fontWeight = FontWeight.Bold
                     ),
@@ -407,10 +409,12 @@ internal fun AffluenceOverviewSection(
 
 @Composable
 internal fun CrowdReportSection(
-    selectedLevel: CrowdLevel,
+    userVote: CrowdLevel?,
     onSelectLevel: (CrowdLevel) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val canVote = userVote == null
+
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
             text = "Como está agora?",
@@ -420,6 +424,15 @@ internal fun CrowdReportSection(
             color = UnTouristPrimitives.Teal600
         )
 
+        if (!canVote) {
+            Spacer(modifier = Modifier.height(Spacing.xxs))
+            Text(
+                text = "Já enviaste o teu relato. Podes votar novamente após 3 horas.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
         Spacer(modifier = Modifier.height(Spacing.sm))
 
         FlowRow(
@@ -428,9 +441,12 @@ internal fun CrowdReportSection(
             modifier = Modifier.fillMaxWidth()
         ) {
             CrowdLevel.entries.forEach { level ->
-                val isSelected = selectedLevel == level
+                val isSelected = userVote == level
+                val contentAlpha = if (canVote || isSelected) 1f else 0.45f
+
                 Surface(
                     onClick = { onSelectLevel(level) },
+                    enabled = canVote,
                     shape = CircleShape,
                     color = if (isSelected) {
                         MaterialTheme.colorScheme.surfaceVariant
@@ -442,7 +458,7 @@ internal fun CrowdReportSection(
                         color = if (isSelected) {
                             UnTouristPrimitives.Teal950
                         } else {
-                            UnTouristPrimitives.Teal600.copy(alpha = 0.7f)
+                            UnTouristPrimitives.Teal600.copy(alpha = 0.7f * contentAlpha)
                         }
                     )
                 ) {
@@ -455,14 +471,14 @@ internal fun CrowdReportSection(
                             modifier = Modifier
                                 .size(12.dp)
                                 .clip(CircleShape)
-                                .background(level.dotColor)
+                                .background(level.dotColor.copy(alpha = contentAlpha))
                         )
                         Text(
                             text = level.label,
                             style = MaterialTheme.typography.labelMedium.copy(
                                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
                             ),
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = contentAlpha)
                         )
                     }
                 }

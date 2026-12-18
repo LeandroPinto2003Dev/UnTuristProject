@@ -1,6 +1,5 @@
 package com.example.unturist.ui.components
 
-import android.inputmethodservice.Keyboard
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,7 +11,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material3.CheckboxDefaults.colors
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -20,11 +18,14 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -35,10 +36,6 @@ import androidx.compose.ui.unit.dp
 import com.example.unturist.ui.theme.Spacing
 import com.example.unturist.ui.theme.UnTouristPrimitives
 import com.example.unturist.ui.theme.UnTuristTheme
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-
 
 @Composable
 fun UnTouristTextField(
@@ -55,7 +52,7 @@ fun UnTouristTextField(
     keyboardActions: KeyboardActions = KeyboardActions.Default
 ) {
     var passwordVisible by remember { mutableStateOf(false) }
-    val fieldShape = RoundedCornerShape(12.dp)
+    val fieldShape = RoundedCornerShape(10.dp)
     val hasError = !errorMessage.isNullOrBlank()
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -65,7 +62,7 @@ fun UnTouristTextField(
             modifier = Modifier.fillMaxWidth(),
             enabled = enabled,
             singleLine = singleLine,
-            isError = errorMessage != null,
+            isError = hasError,
             shape = fieldShape,
             textStyle = MaterialTheme.typography.bodyMedium,
             placeholder = {
@@ -78,7 +75,7 @@ fun UnTouristTextField(
                                     color = if (hasError) {
                                         MaterialTheme.colorScheme.error.copy(alpha = 0.7f)
                                     } else {
-                                         UnTouristPrimitives.Teal600
+                                        UnTouristPrimitives.Teal600
                                     }
                                 )
                             ) {
@@ -89,16 +86,13 @@ fun UnTouristTextField(
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
-
-
-                visualTransformation = if (isPassword && !passwordVisible) {
-                    PasswordVisualTransformation()
-                } else {
-                    VisualTransformation.None
-                },
-
-                trailingIcon = if (isPassword) {
-                    {
+            visualTransformation = if (isPassword && !passwordVisible) {
+                PasswordVisualTransformation()
+            } else {
+                VisualTransformation.None
+            },
+            trailingIcon = if (isPassword) {
+                {
                     IconButton(onClick = { passwordVisible = !passwordVisible }) {
                         Icon(
                             imageVector = if (passwordVisible) {
@@ -118,23 +112,27 @@ fun UnTouristTextField(
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
             colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                focusedTextColor = UnTouristPrimitives.Teal950,
+                unfocusedTextColor = UnTouristPrimitives.Teal950,
                 errorTextColor = MaterialTheme.colorScheme.error,
 
-                focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
-                unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                focusedPlaceholderColor = UnTouristPrimitives.Teal600,
+                unfocusedPlaceholderColor = UnTouristPrimitives.Teal950,
                 errorPlaceholderColor = MaterialTheme.colorScheme.error,
 
-                focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                focusedBorderColor = UnTouristPrimitives.Teal800,
+                unfocusedBorderColor = UnTouristPrimitives.Teal600,
                 errorBorderColor = MaterialTheme.colorScheme.error,
+
+                focusedTrailingIconColor = UnTouristPrimitives.Teal800,
+                unfocusedTrailingIconColor = UnTouristPrimitives.Teal600,
+                errorTrailingIconColor = MaterialTheme.colorScheme.error,
 
                 focusedContainerColor = UnTouristPrimitives.Sand50,
                 unfocusedContainerColor = UnTouristPrimitives.Sand50,
                 errorContainerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.06f),
 
-                cursorColor = MaterialTheme.colorScheme.primary,
+                cursorColor = UnTouristPrimitives.Teal800,
                 errorCursorColor = MaterialTheme.colorScheme.error
             )
         )
@@ -154,7 +152,6 @@ fun UnTouristTextField(
 @Composable
 private fun UnTouristTextFieldPreview() {
     val focusRequester = remember { FocusRequester() }
-    var nome by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
@@ -170,7 +167,6 @@ private fun UnTouristTextFieldPreview() {
                 onValueChange = {},
                 placeholder = "Nome"
             )
-
             UnTouristTextField(
                 value = "",
                 onValueChange = {},
@@ -182,7 +178,6 @@ private fun UnTouristTextFieldPreview() {
                 onValueChange = {},
                 placeholder = "Nome",
                 modifier = Modifier.focusRequester(focusRequester)
-
             )
             UnTouristTextField(
                 value = "segredo123",
@@ -196,7 +191,6 @@ private fun UnTouristTextFieldPreview() {
                 placeholder = "Email",
                 errorMessage = "Email inválido"
             )
-
         }
     }
 }

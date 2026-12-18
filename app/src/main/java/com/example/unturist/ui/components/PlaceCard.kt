@@ -26,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
@@ -40,8 +39,11 @@ import com.example.unturist.R
 import com.example.unturist.ui.theme.Spacing
 import com.example.unturist.ui.theme.UnTouristPrimitives
 import com.example.unturist.ui.theme.UnTuristTheme
-import java.util.Locale
-import java.net.URLDecoder
+import com.example.unturist.ui.util.formatDistance
+import com.example.unturist.ui.util.formatPrimaryKind
+import com.example.unturist.ui.util.formatRating
+import com.example.unturist.ui.util.normalizeWikimediaUrl
+
 
 
 @Composable
@@ -79,7 +81,11 @@ fun PlaceCard(
                     contentDescription = name,
                     contentScale = ContentScale.Crop,
                     onError = { error ->
-                        android.util.Log.e("UnTuristCoil", "Falha a carregar $cleanUrl", error.result.throwable)
+                        android.util.Log.e(
+                            "UnTuristCoil",
+                            "Falha a carregar $cleanUrl",
+                            error.result.throwable
+                        )
                     },
                     modifier = Modifier.fillMaxSize()
                 )
@@ -115,7 +121,6 @@ fun PlaceCard(
                 }
             }
 
-            // Botão circular de Bookmark com fundo claro para contrastar com a foto
             Surface(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
@@ -123,27 +128,24 @@ fun PlaceCard(
                     .size(40.dp),
                 shape = CircleShape,
                 color = if (isBookmarked) {
-                    MaterialTheme.colorScheme.onTertiary
+                    MaterialTheme.colorScheme.tertiary
                 } else {
                     UnTouristPrimitives.Sand300
                 }
             ) {
                 IconButton(onClick = onBookmarkClick) {
-                    if (isBookmarked) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.savedbanner_icon),
-                            contentDescription = "Remover dos guardados",
-                            tint = MaterialTheme.colorScheme.onTertiary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    } else {
-                        Icon(
-                            painter = painterResource(id = R.drawable.bannerunsaved_icon),
-                            contentDescription = "Guardar local",
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
+                    Icon(
+                        painter = painterResource(
+                            id = if (isBookmarked) R.drawable.savedbanner_icon else R.drawable.bannerunsaved_icon
+                        ),
+                        contentDescription = if (isBookmarked) "Remover dos guardados" else "Guardar local",
+                        tint = if (isBookmarked) {
+                            MaterialTheme.colorScheme.onTertiary
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
             }
         }
@@ -173,12 +175,12 @@ fun PlaceCard(
             )
         }
 
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(Spacing.xxs))
 
         // Linha 2: Estrela dourada + Avaliação + Categoria
         Text(
             text = buildAnnotatedString {
-                withStyle(SpanStyle(color = Color(0xFFE5A93B))) {
+                withStyle(SpanStyle(color = UnTouristPrimitives.Amber700)) {
                     append("★ ")
                 }
                 append("${formatRating(rate)} • ${formatPrimaryKind(kinds)}")
@@ -190,47 +192,6 @@ fun PlaceCard(
         )
     }
 }
-
-private fun formatDistance(meters: Double): String {
-    return if (meters < 1000) {
-        "${meters.toInt()} m"
-    } else {
-        String.format(Locale.forLanguageTag("pt-PT"), "%.1f km", meters / 1000.0)
-    }
-}
-
-private fun formatRating(rate: Int): String {
-    val score = (4.0 + (rate.coerceIn(1, 7) * 0.14)).coerceAtMost(5.0)
-    return String.format(Locale.forLanguageTag("pt-PT"), "%.1f", score)
-}
-
-private fun formatPrimaryKind(kinds: String): String {
-    val first = kinds.split(",").firstOrNull()?.trim().orEmpty()
-    return when {
-        first.contains("view_point") || first.contains("tower") -> "Miradouro"
-        first.contains("historic") || first.contains("castle") || first.contains("monument") -> "Património"
-        first.contains("museum") -> "Museu"
-        first.contains("natural") || first.contains("park") || first.contains("garden") -> "Natureza"
-        first.contains("religion") || first.contains("church") -> "Igreja"
-        else -> "Local"
-    }
-}
-
-
-private fun normalizeWikimediaUrl(rawUrl: String): String {
-    val httpsUrl = rawUrl.replace("http://", "https://")
-    if (!httpsUrl.contains("upload.wikimedia.org")) return httpsUrl
-
-    val cleanBase = if (httpsUrl.contains("/thumb/")) {
-        httpsUrl.substringBeforeLast("/")
-    } else {
-        httpsUrl
-    }
-    val fileName = cleanBase.substringAfterLast("/")
-    return "https://commons.wikimedia.org/wiki/Special:FilePath/$fileName?width=500"
-
-}
-
 
 
 

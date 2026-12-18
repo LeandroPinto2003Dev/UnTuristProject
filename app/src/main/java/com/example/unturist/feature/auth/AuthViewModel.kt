@@ -1,10 +1,8 @@
 package com.example.unturist.feature.auth
 
-import android.R.attr.name
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.unturist.data.repository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,6 +18,15 @@ class AuthViewModel(
         AuthUiState(isAuthenticated = authRepository.getLoggedUserId() != null)
     )
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
+
+    init {
+        if (_uiState.value.isAuthenticated) {
+            viewModelScope.launch {
+                val user = authRepository.getCurrentUser()
+                _uiState.update { it.copy(loggedInUser = user) }
+            }
+        }
+    }
 
     fun onNameChange(value: String) {
         _uiState.update { it.copy(name = value, errorMessage = null) }
@@ -92,7 +99,6 @@ class AuthViewModel(
         }
     }
 
-
     fun register() {
         val current = _uiState.value
         val name = current.name.trim()
@@ -145,6 +151,43 @@ class AuthViewModel(
         }
     }
 
+    fun loginWithGoogle(idToken: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+
+            authRepository.loginWithGoogle(idToken).fold(
+                onSuccess = { user ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            loggedInUser = user,
+                            isAuthenticated = true
+                        )
+                    }
+                },
+                onFailure = { error ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = error.message ?: "Erro ao entrar com a Google."
+                        )
+                    }
+                }
+            )
+        }
+    }
+
+    fun resetPassword(
+        email: String,
+        newPassword: String,
+        onResult: (Result<Unit>) -> Unit
+    ) {
+        viewModelScope.launch {
+            val result = authRepository.resetPassword(email, newPassword)
+            onResult(result)
+        }
+    }
+
     fun logout() {
         authRepository.logout()
         _uiState.value = AuthUiState(isAuthenticated = false)
@@ -164,6 +207,5 @@ class AuthViewModel(
                 }
             }
     }
-
 }
 

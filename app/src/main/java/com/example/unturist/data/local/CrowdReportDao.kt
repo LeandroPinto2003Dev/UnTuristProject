@@ -22,35 +22,47 @@ interface CrowdReportDao {
         cutoffMillis: Long
     ): Flow<List<CrowdReportEntity>>
 
+    @Query(
+        """
+        SELECT EXISTS(
+            SELECT 1 FROM crowd_reports
+            WHERE placeXid = :placeXid
+              AND userId = :userId
+              AND timestampMillis >= :cutoffMillis
+        )
+        """
+    )
+
+suspend fun hasUserVotedRecently(
+    placeXid: String,
+    userId: Long,
+    cutoffMillis: Long
+): Boolean
+
     @Insert
     suspend fun insertReport(report: CrowdReportEntity)
 
-    @Query(
-        """
-        DELETE FROM crowd_reports
-        WHERE placeXid = :placeXid
-          AND isCurrentUser = 1
-          AND timestampMillis >= :cutoffMillis
-        """
-    )
-    suspend fun deleteActiveUserReport(placeXid: String, cutoffMillis: Long)
+    @Query("DELETE FROM crowd_reports WHERE timestampMillis < :cutoffMillis")
+    suspend fun deleteExpiredReports(cutoffMillis: Long)
 
-    // Garante 1 voto ativo por utilizador na janela de 3h; se mudar de ideias, substitui em vez de duplicar
     @Transaction
-    suspend fun upsertUserReport(
+    suspend fun submitReportOncePerWindow(
         placeXid: String,
+        userId: Long,
         level: String,
         nowMillis: Long,
         cutoffMillis: Long
-    ) {
-        deleteActiveUserReport(placeXid, cutoffMillis)
+    ): Boolean {
+        deleteExpiredReports(cutoffMillis)
+        if (hasUserVotedRecently(placeXid,userId,cutoffMillis)) return false
         insertReport(
             CrowdReportEntity(
                 placeXid = placeXid,
                 level = level,
                 timestampMillis = nowMillis,
-                isCurrentUser = true
+                userId = userId
             )
         )
+        return true
     }
 }

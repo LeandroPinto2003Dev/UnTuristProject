@@ -79,6 +79,10 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
     implementation("com.google.firebase:firebase-auth-ktx")
 
+    // Google Sign-In via Android Credential Manager
+    // Google Sign-In + One Tap Bottom Sheet direto via Google Play Services
+    implementation("com.google.android.gms:play-services-auth:21.3.0")
+
 // Retrofit + Gson (Req. 4)
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")

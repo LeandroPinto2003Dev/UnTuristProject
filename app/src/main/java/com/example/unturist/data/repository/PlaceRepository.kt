@@ -8,13 +8,18 @@ import com.example.unturist.data.local.PlaceEntity
 import com.example.unturist.data.remote.OpenTripMapApi
 import com.example.unturist.data.remote.PlaceSummaryDto
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 
 class PlaceRepository(
     private val api: OpenTripMapApi,
     private val dao: PlaceDao,
     private val crowdReportDao: CrowdReportDao,
-    private val clock: () -> Long = System::currentTimeMillis
+    private val clock: () -> Long = System::currentTimeMillis,
+    private val currentUserIdProvider: () -> Long = { 0L }
 ) {
     // Single Source of Truth: a UI observa sempre o Room, nunca a API diretamente
     val allPlaces: Flow<List<PlaceEntity>> = dao.getAllPlaces()
@@ -54,8 +59,6 @@ class PlaceRepository(
         }
     }
 
-
-
     suspend fun fetchCachePlaceDetails(xid: String) {
         try {
             val details = api.getPlaceDetails(xid)
@@ -75,10 +78,6 @@ class PlaceRepository(
         dao.updateBookmarkStatus(xid = xid, isBookmarked = !currentStatus)
     }
 
-    suspend fun addCrowdReport(xid: String, crowdLevel: String) {
-        dao.addCrowdReport(xid = xid, crowdLevel = crowdLevel)
-    }
-
     suspend fun updateUserRating(xid: String, userRating: Int) {
         dao.updateUserRating(xid = xid, userRating = userRating)
     }
@@ -93,31 +92,29 @@ class PlaceRepository(
         lon = point.lon
     )
 
-    private fun normalizeWikimediaUrl(rawUrl: String): String {
-        val httpsUrl = rawUrl.replace("http://", "https://")
-        // Substitui larguras arbitrárias da OpenTripMap (ex: /295px-, /266px-) pelo bucket padrão 640px da Wikimedia
-        return httpsUrl.replace(Regex("/\\d+px-"), "/640px-")
-    }
-
-
-
     private val reportWindowMillis = 3L * 60 * 60 * 1000
 
-    fun observeRecentCrowdReports(xid: String): Flow<List<CrowdReportEntity>> {
-        val cutoff = clock() - reportWindowMillis
-        return crowdReportDao.observeRecentReports(xid, cutoff)
-    }
+    fun getCurrentUserId(): Long = currentUserIdProvider()
 
-    suspend fun submitCrowdReport(xid: String, level: String) {
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeRecentCrowdReports(xid: String): Flow<List<CrowdReportEntity>> =
+        flow {
+            while (true) {
+                emit(clock() - reportWindowMillis)
+                delay(60_000L)
+            }
+        }.flatMapLatest { cutoff ->
+            crowdReportDao.observeRecentReports(xid, cutoff)
+        }
+
+    suspend fun submitCrowdReport(xid: String, level: String): Boolean {
         val now = clock()
-        crowdReportDao.upsertUserReport(
+        return crowdReportDao.submitReportOncePerWindow(
             placeXid = xid,
+            userId = currentUserIdProvider(),
             level = level,
             nowMillis = now,
             cutoffMillis = now - reportWindowMillis
         )
     }
-
 }
-
-

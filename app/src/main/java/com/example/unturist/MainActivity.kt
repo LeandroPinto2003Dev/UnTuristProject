@@ -29,7 +29,8 @@ class MainActivity : ComponentActivity() {
         PlaceRepository(
             api = RetrofitInstance.api,
             dao = database.placeDao(),
-            crowdReportDao = database.crowdReportDao()
+            crowdReportDao = database.crowdReportDao(),
+            currentUserIdProvider = { authRepository.getLoggedUserId() ?: 0L }
         )
     }
 

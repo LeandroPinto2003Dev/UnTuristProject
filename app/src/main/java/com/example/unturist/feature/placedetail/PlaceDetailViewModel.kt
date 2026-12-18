@@ -27,14 +27,17 @@ class PlaceDetailViewModel(
 
     val uiState: StateFlow<PlaceDetailUiState> = combine(
         repository.getPlaceById(xid),
+        repository.observeRecentCrowdReports(xid),
         _isDescriptionExpanded
-    ) { place, isExpanded ->
-        val crowdLevel = place?.let { CrowdLevel.fromString(it.crowdLevel) } ?: CrowdLevel.MODERADO
+    ) { place, reports, isExpanded ->
         PlaceDetailUiState(
             place = place,
             isLoading = place == null,
             isDescriptionExpanded = isExpanded,
-            selectedCrowdLevel = crowdLevel,
+            affluence = CrowdAffluenceCalculator.summarize(
+                reports = reports,
+                currentUserId = repository.getCurrentUserId()
+                ),
             userRating = place?.userRating ?: 0
         )
     }.stateIn(
@@ -50,9 +53,10 @@ class PlaceDetailViewModel(
         }
     }
 
-    fun addCrowdReport(level: CrowdLevel) {
+    fun submitCrowdReport(level: CrowdLevel) {
+        if (uiState.value.affluence.userVote != null) return
         viewModelScope.launch {
-            repository.addCrowdReport(xid, level.name)
+            repository.submitCrowdReport(xid, level.name)
         }
     }
 

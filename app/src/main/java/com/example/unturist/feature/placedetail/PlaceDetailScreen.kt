@@ -20,13 +20,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.unturist.data.local.PlaceEntity
 import com.example.unturist.ui.components.CrowdLevel
 import com.example.unturist.ui.theme.Spacing
 import com.example.unturist.ui.theme.UnTuristTheme
+import com.example.unturist.ui.util.formatCategorySubtitle
+import com.example.unturist.ui.util.formatDistanceAndWalkTime
+import com.example.unturist.ui.util.formatRating
+
 
 @Composable
 fun PlaceDetailScreen(
@@ -49,7 +52,7 @@ fun PlaceDetailScreen(
             }
         },
         onBookmarkClick = viewModel::toggleBookmark,
-        onCrowdReport = viewModel::addCrowdReport,
+        onCrowdReport = viewModel::submitCrowdReport,
         onRatingChange = viewModel::updateUserRating,
         modifier = modifier
     )
@@ -130,9 +133,9 @@ internal fun PlaceDetailContent(
                 Spacer(modifier = Modifier.height(Spacing.sectionGap))
 
                 AffluenceOverviewSection(
-                    crowdLevel = uiState.selectedCrowdLevel,
-                    reportHours = place.crowdReportHours,
-                    reportCount = place.crowdReportCount
+                    crowdLevel = uiState.affluence.dominantLevel,
+                    reportHours = uiState.affluence.windowHours,
+                    reportCount = uiState.affluence.reportCount
                 )
 
                 Spacer(modifier = Modifier.height(Spacing.sectionGap))
@@ -142,7 +145,7 @@ internal fun PlaceDetailContent(
                 Spacer(modifier = Modifier.height(Spacing.lg))
 
                 CrowdReportSection(
-                    selectedLevel = uiState.selectedCrowdLevel,
+                    userVote = uiState.affluence.userVote,
                     onSelectLevel = onCrowdReport
                 )
 
@@ -175,13 +178,13 @@ private fun PlaceDetailPreview() {
                     lon = -7.8632,
                     description = "Um miradouro histórico com vista ampla sobre o casario branco e a planície alentejana, ideal para visitar ao fim da tarde longe das multidões.",
                     isBookmarked = true,
-                    crowdLevel = "MODERADO",
-                    crowdReportCount = 3,
-                    crowdReportHours = 3,
-                    userRating = 0
+                   userRating = 0
                 ),
                 isLoading = false,
-                selectedCrowdLevel = CrowdLevel.MODERADO,
+                affluence = CrowdAffluenceSummary(
+                    dominantLevel = CrowdLevel.MODERADO,
+                    reportCount = 3
+                ),
                 userRating = 0
             ),
             onToggleDescription = {},

@@ -7,6 +7,6 @@ data class PlaceDetailUiState(
     val place: PlaceEntity? = null,
     val isLoading: Boolean = false,
     val isDescriptionExpanded: Boolean = false,
-    val selectedCrowdLevel: CrowdLevel = CrowdLevel.MODERADO,
+    val affluence: CrowdAffluenceSummary = CrowdAffluenceSummary(),
     val userRating: Int = 0
 )

@@ -14,6 +14,7 @@ object CrowdAffluenceCalculator {
 
     fun summarize(
         reports: List<CrowdReportEntity>,
+        currentUserId: Long = 0L,
         windowHours: Int = 3
     ): CrowdAffluenceSummary {
         if (reports.isEmpty()) {
@@ -45,7 +46,7 @@ object CrowdAffluenceCalculator {
 
 
         val userVote = parsed
-            .filter { (_, report) -> report.isCurrentUser }
+            .filter { (_, report) -> report.userId == currentUserId }
             .maxByOrNull { (_, report) -> report.timestampMillis }
             ?.first
 
